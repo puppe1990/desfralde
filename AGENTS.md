@@ -1,6 +1,6 @@
 # Desfralde — regras para agentes
 
-PECS de desfralde (Vivências Azuis). TanStack Start + Drizzle + Turso/libSQL.
+PECS de desfralde (Vivências Azuis). TanStack Start + Drizzle + SQLite (via `@libsql/client` em arquivo).
 
 ## Commands
 
@@ -56,8 +56,8 @@ Store: `createDesfraldeStore` em `src/db/desfralde-store.ts` compõe
 - Inject the libSQL `Client` into `createDesfraldeStore`. Do not open
   a global DB inside query modules.
 - Wrap session cookies in `src/server/session.ts`.
-- Config: `DATABASE_URL` / `TURSO_AUTH_TOKEN` / `SESSION_SECRET` via env.
-  `src/lib/database-url.ts` is the source of truth for the DB URL.
+- Config: `DATABASE_PATH` / `DATABASE_URL=file:...` / `SESSION_SECRET` via env.
+  `src/lib/database-url.ts` is the source of truth for the SQLite file URL.
 
 ## Structure
 
@@ -76,7 +76,7 @@ Store: `createDesfraldeStore` em `src/db/desfralde-store.ts` compõe
 
 ## Defensive programming
 
-- Production `DATABASE_URL` must be Turso/libSQL. `file:` only in dev.
+- Production uses a local SQLite file via `DATABASE_PATH` (or `DATABASE_URL=file:...`). Remote Turso/libSQL URLs are rejected.
 - `SESSION_SECRET` ≥ 32 characters.
 - Do not add retries, circuit breakers or rate limits unless asked.
 - Service worker (`public/sw.js`) registers only in `import.meta.env.PROD`.

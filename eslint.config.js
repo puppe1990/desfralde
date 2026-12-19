@@ -20,6 +20,11 @@ export default [
       'prettier.config.js',
       'public/**',
       'scripts/**',
+      '.output/**',
+      'dist/**',
+      '.netlify/**',
+      '.tanstack/**',
+      '.nitro/**',
     ],
   },
 ]

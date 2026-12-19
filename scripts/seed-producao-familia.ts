@@ -1,7 +1,4 @@
-import { execFileSync } from 'node:child_process'
-
-import { createClient } from '@libsql/client'
-
+import { createSqliteClient } from '../src/db/client.ts'
 import { createDesfraldeStore } from '../src/db/desfralde-store.ts'
 
 const ICARO_AVATAR = {
@@ -20,10 +17,6 @@ const XERETA_PASSWORD = process.env.XERETA_PASSWORD
 
 if (!OWNER_PASSWORD || !LARISSA_PASSWORD || !XERETA_PASSWORD) {
   throw new Error('Defina SEED_PASSWORD, LARISSA_PASSWORD e XERETA_PASSWORD.')
-}
-
-function turso(args: Array<string>) {
-  return execFileSync('turso', args, { encoding: 'utf8' }).trim()
 }
 
 async function ensureLogin(
@@ -52,9 +45,7 @@ async function ensureLogin(
 }
 
 async function main() {
-  const url = turso(['db', 'show', 'desfralde', '--url'])
-  const authToken = turso(['db', 'tokens', 'create', 'desfralde'])
-  const client = createClient({ url, authToken })
+  const client = createSqliteClient()
   const store = createDesfraldeStore(client)
 
   let owner
