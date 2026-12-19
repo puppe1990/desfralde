@@ -2,27 +2,36 @@ const DEFAULT_LOCAL_DATABASE_URL = 'file:local.db'
 
 type ResolveDatabaseUrlInput = {
   nodeEnv?: string
+  databasePath?: string
   databaseUrl?: string
+}
+
+function sqliteUrlFromPath(path: string) {
+  if (path.startsWith('file:')) return path
+  return `file:${path}`
 }
 
 export function resolveDatabaseUrl({
   nodeEnv,
+  databasePath,
   databaseUrl,
 }: ResolveDatabaseUrlInput) {
-  const normalizedUrl = databaseUrl?.trim()
+  const configuredPath = databasePath?.trim()
+  if (configuredPath) return sqliteUrlFromPath(configuredPath)
 
-  if (normalizedUrl) {
-    if (nodeEnv === 'production' && normalizedUrl.startsWith('file:')) {
+  const configuredUrl = databaseUrl?.trim()
+  if (configuredUrl) {
+    if (!configuredUrl.startsWith('file:')) {
       throw new Error(
-        'DATABASE_URL must point to Turso/libSQL in production. Local file databases are not allowed.',
+        `DATABASE_URL precisa apontar para um arquivo SQLite local (file:/caminho/arquivo.db). Recebido: ${configuredUrl}`,
       )
     }
-    return normalizedUrl
+    return configuredUrl
   }
 
   if (nodeEnv === 'production') {
     throw new Error(
-      'DATABASE_URL is required in production. Configure the Turso/libSQL connection string before starting the app.',
+      'DATABASE_PATH é obrigatório em produção. Defina o caminho de um arquivo SQLite antes de iniciar a aplicação.',
     )
   }
 

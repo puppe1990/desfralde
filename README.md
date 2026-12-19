@@ -19,22 +19,27 @@ npm run ci
 npm run dev
 ```
 
-Abre http://localhost:3000. Sem Turso no desenvolvimento: usa `file:local.db`.
+Abre http://localhost:3000. Usa SQLite em arquivo: `local.db` por padrão.
 
 Um comando de verificação: `npm run ci` (Prettier, ESLint, Vitest).
 
-## Produção (Turso)
+## Produção (SQLite no Cleat)
 
-Crie um banco no [Turso](https://turso.tech) e configure:
+App `desfralde` em `desfralde.apps.gestaobem.com` (runtime `node`; o Nitro gera
+`.output/server/index.mjs`). Variáveis:
 
 ```
-DATABASE_URL=libsql://seu-banco.turso.io
-TURSO_AUTH_TOKEN=...
+DATABASE_PATH=/opt/desfralde/data/app.db
 NODE_ENV=production
 SESSION_SECRET=...   # ≥ 32 caracteres
 ```
 
-Arquivo SQLite local é recusado em produção.
+O diretório do arquivo é criado se não existir. No Cleat o banco fica em
+`/opt/desfralde/data/app.db` com o addon `litestream`. O arquivo precisa estar
+em disco persistente: Functions serverless (Netlify) não mantêm o banco entre
+invocações e deploys.
+
+Deploy: `cleat__deploy app=desfralde ref=main`.
 
 ## Testes
 
@@ -42,12 +47,13 @@ Arquivo SQLite local é recusado em produção.
 npm test
 ```
 
-O domínio (pack PECS, nome, estrelas, cursor da rotina) e o repositório (seed por criança, estrelas isoladas) rodam em libSQL `:memory:` via `openMemoryDesfraldeStore()`.
+O domínio (pack PECS, nome, estrelas, cursor da rotina) e o repositório (seed por criança, estrelas isoladas) rodam em SQLite `:memory:` via `openMemoryDesfraldeStore()`.
 
 ## Stack
 
 - **TanStack Start** — rotas, SSR e server functions
-- **Turso / libSQL** — persistência das crianças, cartas e estrelas
+- **Nitro** — build de produção (`.output/server/index.mjs`)
+- **SQLite** (via `@libsql/client` em arquivo) — persistência das crianças, cartas e estrelas
 - **Drizzle** — queries tipadas
 - **Vitest** — TDD
 - **PWA** — `public/manifest.webmanifest` + `public/sw.js` (produção)
